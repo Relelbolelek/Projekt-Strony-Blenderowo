@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/Profile.css">
-    <title>Profil <?php echo $row['username']; ?></title>
+    <title>Eydcja profilu</title>
 </head>
 <body>
     <div Class='Main-Conainer'>
@@ -46,8 +46,69 @@
             ';
         }
     ?>
+    <?php
+        if($_SERVER["REQUEST_METHOD"] == "POST" AND isset($_POST['submitchange'])) {
 
+            require_once "Skrypty\base.php";
+
+            $userId = $_SESSION["id"];
+            $Username = $_POST["username"];
+            $NewPassword = $_POST["password"];
+            $Password_Repeats = $_POST["passwordRepeats"];
+
+            $UsernameFinal;
+            $PasswordFinal;
+
+            $LoginExistCheckSql = "SELECT username FROM users WHERE username = ? AND id != ? ;";
+            $LoginExistCheck = mysqli_prepare($link,$LoginExistCheckSql);
+            mysqli_stmt_bind_param($LoginExistCheck,"si", $Username,$userId);
+            mysqli_stmt_execute($LoginExistCheck);
+            $LoginExistresult = mysqli_stmt_get_result($LoginExistCheck);
+            $LoginExist = mysqli_fetch_assoc($LoginExistresult);
+            mysqli_stmt_close($LoginExistCheck);
+                
+            if($LoginExist) {
+
+                echo "Nazwa użytkownika jest już zajęta";
+    
+            }
+            else {
+                
+               $UsernameFinal = $Username;
+
+            }
+            
+            $PasswordCheckSql = "SELECT password FROM users where id=?";
+            $PasswordCheck = mysqli_prepare($link,$PasswordCheckSql);
+            mysqli_stmt_bind_param($PasswordCheck,"i",$userId);
+            mysqli_stmt_execute($PasswordCheck);
+            $PasswordExistresult = mysqli_stmt_get_result($PasswordCheck);
+            $PasswordExistresult = mysqli_fetch_assoc($PasswordExistresult);
+            $oldPassword = $PasswordExistresult["password"];
+
+            if(!empty(trim($NewPassword)) || !empty(trim($Password_Repeats))) {
+
+                if(strlen(trim($NewPassword)) > 12 AND strlen(trim($Password_Repeats)) > 12) {
+                    echo strlen(trim($NewPassword));
+                    if($NewPassword === $Password_Repeats) {
+                        $PasswordFinal = password_hash($NewPassword, PASSWORD_DEFAULT);
+                    }
+                    else {
+                        echo "Hasła się różnią";
+                    }
+                }
+                else {
+                    echo "Hasło jest za krótkie minmum 12 znaków";
+                }
+            }
+            else {
+                $PasswordFinal = $oldPassword;
+            }
+        }
+
+    ?>
     <main>
+    <form action="" method="post">
         <?php
             require_once("Skrypty\base.php");
             $idprofilu = $_SESSION["id"];
@@ -66,7 +127,7 @@
             </div>
             <div>
                 <h1>
-                    <input type="text" value="<?php echo $row['username'] ?>">
+                    <input type="text" name="username" value="<?php echo $row['username'] ?>">
                 </h1>
                 <h3>
                     <?php echo 'Użytkownik od: '.$formattedDate?>
@@ -74,6 +135,12 @@
             </div>
             
         </section>
+        <section>
+            <input type="text" name="password" id="">
+            <input type="text" name="passwordRepeats" id="">
+            <button type="submit" name="submitchange">Zapis</button>
+        </section>
+        </form>
 <script>
 const inputPlikow = document.getElementById('wyborPlikow');
 
