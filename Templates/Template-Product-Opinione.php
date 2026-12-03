@@ -86,22 +86,41 @@
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#272727"><path d="M7.83,13l5.6,5.6L12,20L4,12l8-8l1.43,1.4L7.83,11H20v2H7.83Z"/></svg>
                     Powrót
             </a>
+            <?php
+                $CommentCheckSql = "SELECT `Comment`,`Rating` FROM `rating_gallery` WHERE User_ID= ? AND ID_Pracy= ?;";
+                $CommentCheck = mysqli_prepare( $link,$CommentCheckSql );
+                mysqli_stmt_bind_param($CommentCheck, "ii", $_SESSION['id'],$idProduktu);
+                mysqli_stmt_execute($CommentCheck);
+                $CommentCheckRow = mysqli_stmt_get_result($CommentCheck);
+                $CommentRow = mysqli_fetch_assoc($CommentCheckRow);
+            ?>
         <section>
             <form action="..\Templates\Template-Product-Opinione.php?idProduktu=<?php echo $idProduktu ?>" method="POST" enctype="multipart/form-data" class="RatingContainer">
                 <section id="OpinionCreate">
-                        <textarea style="grid-area: textarea" name="Opis" id="opinonTextArea" cols="60" rows="6"></textarea>
                     
+                        <textarea style="grid-area: textarea" name="Opis" id="opinonTextArea" cols="60" rows="6"><?php
+                                if(isset($_SESSION["id"]) && mysqli_num_rows($CommentCheckRow) !== 0){
+                                    
+                                    echo trim($CommentRow["Comment"]);
+
+                                }
+                        ?></textarea>
+                            <?php
+                                $currentRating = isset($CommentRow["Rating"]) ? $CommentRow["Rating"] : 0;
+                            ?>
                         <div class="rating">
-                                <input type="radio" name="rating" id="star-1" class="rating-star" value="5">
+                            
+                                <input type="radio" name="rating" id="star-1" class="rating-star" value="5" <?php echo ($currentRating == 5) ? 'checked' : ''; ?>>
                                 <label for="star-1"><i class="fa-normal fa-star"></i></label>
-                                <input type="radio" name="rating" id="star-2" class="rating-star" value="4">
+                                <input type="radio" name="rating" id="star-2" class="rating-star" value="4" <?php echo ($currentRating == 4) ? 'checked' : ''; ?>>
                                 <label for="star-2"><i class="fa-normal fa-star"></i></label>
-                                <input type="radio" name="rating" id="star-3" class="rating-star" value="3">
+                                <input type="radio" name="rating" id="star-3" class="rating-star" value="3" <?php echo ($currentRating == 3) ? 'checked' : ''; ?>>
                                 <label for="star-3"><i class="fa-normal fa-star"></i></label>
-                                <input type="radio" name="rating" id="star-4" class="rating-star" value="2">
+                                <input type="radio" name="rating" id="star-4" class="rating-star" value="2" <?php echo ($currentRating == 2) ? 'checked' : ''; ?>>
                                 <label for="star-4"><i class="fa-normal fa-star"></i></label>
-                                <input type="radio" name="rating" id="star-5" class="rating-star" value="1">
+                                <input type="radio" name="rating" id="star-5" class="rating-star" value="1" <?php echo ($currentRating == 1) ? 'checked' : ''; ?>>
                                 <label for="star-5"><i class="fa-normal fa-star"></i></label>
+                            
                         </div>
                         <?php
                             if(isset($_SESSION["loggedin"]) && $_SESSION["loggedin"] === true) {
