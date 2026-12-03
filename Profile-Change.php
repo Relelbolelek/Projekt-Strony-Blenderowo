@@ -88,8 +88,7 @@
 
             if(!empty(trim($NewPassword)) || !empty(trim($Password_Repeats))) {
 
-                if(strlen(trim($NewPassword)) > 12 AND strlen(trim($Password_Repeats)) > 12) {
-                    echo strlen(trim($NewPassword));
+                if(strlen(trim($NewPassword)) > 11 AND strlen(trim($Password_Repeats)) > 11) {
                     if($NewPassword === $Password_Repeats) {
                         $PasswordFinal = password_hash($NewPassword, PASSWORD_DEFAULT);
                     }
@@ -106,6 +105,12 @@
             }
         }
 
+        if(@$PasswordFinal || @$UsernameFinal) {
+            $FinlizeSql = 'UPDATE `users` SET `username` = ?, `password` = ? WHERE `users`.`id` = ?;';
+            $Finlize = mysqli_prepare($link,$FinlizeSql);
+            mysqli_stmt_bind_param($Finlize,'ssi',$UsernameFinal, $PasswordFinal,$userId);
+            mysqli_stmt_execute($Finlize);
+        }
     ?>
     <main>
     <form action="" method="post">
