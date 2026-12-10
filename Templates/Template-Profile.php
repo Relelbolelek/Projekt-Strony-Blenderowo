@@ -58,9 +58,9 @@
                 <img src="../templet.png" alt="">
             </div>
             <div>
-                <H1>
+                <h1>
                     <?php echo $row['username'] ?><br>
-                </H1>
+                </h1>
                 <h3>
                     <?php echo 'Użytkownik od: '.$formattedDate?>
                 </h3>
@@ -113,6 +113,7 @@
                                 else {
                                 }
                             ?>
+                            <a href="">Dodaj opinię</a>
                                 
                             <a style="grid-area: box-1;" href="..\Skrypty\produkt.php?id=<?php echo $row['Pid']; ?>"><img src="<?php echo "../".htmlspecialchars($row['image_ID']) ?>" alt="">
                             </a>
